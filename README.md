@@ -73,6 +73,8 @@ Most AI-developer portfolios are a list of links. This is a working MCP server b
 | `get_resume_summary` | Background, target role, core stack | *"Summarize his background."* |
 | `match_job_description(job_description)` | Ranks the projects against a pasted job description (keyword overlap) | *"Which of his projects fit this job description?"* |
 | `get_data_info` | How current the data is and where it came from | *"How fresh is this data?"* |
+| `match_job_description(job_description)` | Ranks the projects against a pasted job description (keyword overlap) | *"Which of his projects fit this job description?"* |
+| `get_data_info` | How current the data is and where it came from | *"How fresh is this data?"* |
 
 ### Resources and prompts
 
@@ -271,6 +273,10 @@ portfolio-mcp-server/
 - [x] Publish to the official MCP server registry
 - [x] Refresh the bundled project data (v1.0.2)
 - [x] Weekly CI link check of every URL in the bundled data
+- [x] Live data refresh with a bundled offline fallback
+- [x] Multi-technology search, topic synonyms, and job-description matching
+- [x] Data freshness tool (get_data_info)
+- [x] MCP resources and prompts, read-only tool annotations
 - [x] Live data refresh with a bundled offline fallback
 - [x] Multi-technology search, topic synonyms, and job-description matching
 - [x] Data freshness tool (get_data_info)
