@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- `nlp` topic synonym (thanks @saryeljaramany, #12)
+- Browser demo on GitHub Pages: paste a job description and see which projects match. A parity test keeps it identical to the server matcher
+- Social preview image and Open Graph tags
 ## 1.1.0 - 2026-11-16
 
 ### Added

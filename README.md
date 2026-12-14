@@ -73,8 +73,6 @@ Most AI-developer portfolios are a list of links. This is a working MCP server b
 | `get_resume_summary` | Background, target role, core stack | *"Summarize his background."* |
 | `match_job_description(job_description)` | Ranks the projects against a pasted job description (keyword overlap) | *"Which of his projects fit this job description?"* |
 | `get_data_info` | How current the data is and where it came from | *"How fresh is this data?"* |
-| `match_job_description(job_description)` | Ranks the projects against a pasted job description (keyword overlap) | *"Which of his projects fit this job description?"* |
-| `get_data_info` | How current the data is and where it came from | *"How fresh is this data?"* |
 
 ### Resources and prompts
 
@@ -228,6 +226,8 @@ portfolio-mcp-server/
 |   |-- server.py          # tools, resources, prompts, data loading and validation
 |   `-- data/
 |       `-- projects.json  # the portfolio data (bundled, refreshed from GitHub)
+|-- docs/                  # browser demo (GitHub Pages): index.html, matcher.js, social.png
+|-- scripts/               # sync_demo_synonyms.py, make_social_image.py
 |-- server.py              # top-level entry point (dev / MCP Inspector)
 |-- tests/
 |   |-- conftest.py        # keeps tests offline
@@ -236,6 +236,7 @@ portfolio-mcp-server/
 |   |-- test_data.py       # data integrity checks
 |   |-- test_v110.py       # live refresh, validation, search, matching
 |   |-- test_v120.py       # annotations, resources, prompts
+|   |-- test_web_parity.py # browser demo gives the same answers as the server
 |   `-- check_links.py     # checks every URL in the data (weekly in CI)
 |-- assets/                # demo GIF and screenshots
 |-- .github/               # CI and weekly link check, Dependabot, templates
@@ -277,10 +278,6 @@ portfolio-mcp-server/
 - [x] Multi-technology search, topic synonyms, and job-description matching
 - [x] Data freshness tool (get_data_info)
 - [x] MCP resources and prompts, read-only tool annotations
-- [x] Live data refresh with a bundled offline fallback
-- [x] Multi-technology search, topic synonyms, and job-description matching
-- [x] Data freshness tool (get_data_info)
-- [x] MCP resources and prompts, read-only tool annotations
 
 **Next**
 
@@ -292,6 +289,10 @@ portfolio-mcp-server/
 <a href="https://mcprush.com/to/ayush-s-tomar-portfolio-mcp?ref=badge">
   <img src="https://mcprush.com/badge/ayush-s-tomar-portfolio-mcp/card.svg" alt="Portfolio MCP server on mcprush" width="320">
 </a>
+
+## Contributors
+
+Thanks to [@saryeljaramany](https://github.com/saryeljaramany) for the `nlp` topic synonym ([#12](https://github.com/ayush-s-tomar/portfolio-mcp-server/pull/12)).
 
 ## 📄 License
 

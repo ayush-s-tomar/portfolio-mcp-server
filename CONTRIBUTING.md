@@ -58,3 +58,7 @@ These match the [roadmap](README.md#roadmap):
 ## Scope
 
 This server exposes one person's portfolio, so the project data itself is not open to edits. Code, tests, docs, and tooling improvements are.
+
+## Browser demo
+
+If you change `SYNONYMS` in `portfolio_mcp_server/server.py`, run `python scripts/sync_demo_synonyms.py` and commit `docs/matcher.js` too. A test fails if the two drift apart.

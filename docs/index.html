@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask Ayush's portfolio</title>
+<meta name="description" content="Paste a job description and see which of Ayush Singh Tomar's AI projects match. Same logic as the Portfolio MCP Server.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ask Ayush's portfolio">
+<meta property="og:description" content="Paste a job description and see which of Ayush Singh Tomar's AI projects match. Runs the same matching as the Portfolio MCP Server.">
+<meta property="og:url" content="https://ayush-s-tomar.github.io/portfolio-mcp-server/">
+<meta property="og:image" content="https://ayush-s-tomar.github.io/portfolio-mcp-server/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root { --bg:#ffffff; --fg:#14171f; --muted:#5b6475; --card:#f5f6f9; --line:#dfe3ea; --accent:#2f5fd0; --on-accent:#ffffff; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0f1115; --fg:#e8ebf2; --muted:#98a1b3; --card:#171a21; --line:#272c36; --accent:#7aa2ff; --on-accent:#0f1115; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width:760px; margin:0 auto; padding:32px 18px 64px; }
+h1 { font-size:1.7rem; margin:0 0 6px; }
+h2 { font-size:1.1rem; margin:30px 0 8px; }
+p { margin:6px 0; }
+.muted { color:var(--muted); font-size:.92rem; }
+textarea, input[type=text] { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--fg); font:inherit; }
+textarea { min-height:130px; resize:vertical; }
+button { margin-top:8px; padding:9px 16px; border:0; border-radius:8px; background:var(--accent); color:var(--on-accent); font:inherit; font-weight:600; cursor:pointer; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin:10px 0; }
+.card h3 { margin:0 0 4px; font-size:1rem; }
+.chips span { display:inline-block; margin:4px 6px 0 0; padding:1px 8px; border:1px solid var(--line); border-radius:999px; font-size:.8rem; color:var(--muted); }
+.links a { margin-right:14px; }
+a { color:var(--accent); }
+code { background:var(--card); padding:2px 6px; border-radius:6px; font-size:.9em; word-break:break-all; }
+footer { margin-top:36px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ask Ayush's portfolio</h1>
+  <p>Paste a job description and see which of Ayush Singh Tomar's AI projects match it. This page runs the same matching as the <strong>Portfolio MCP Server</strong>, so you can try it without installing anything.</p>
+  <p class="muted">Want it inside Claude Code? <code>claude mcp add --scope user portfolio -- uvx --with "mcp&lt;2" portfolio-mcp-server</code></p>
+
+  <h2>Match a job description</h2>
+  <textarea id="jd" placeholder="Paste a job description here, for example: We need an engineer with LangGraph, FastAPI and RAG experience to build agents."></textarea>
+  <button id="go" type="button">Match projects</button>
+  <div id="result" aria-live="polite"></div>
+
+  <h2>Find projects by technology</h2>
+  <input id="q" type="text" placeholder="LangGraph and FastAPI, RAG, voice, Streamlit..." autocomplete="off">
+  <div id="found" aria-live="polite"></div>
+
+  <footer class="muted">
+    <p id="status">Loading project data...</p>
+    <p>Keyword overlap with each project's stack and description, not an assessment of fit.</p>
+    <p class="links">
+      <a href="https://github.com/ayush-s-tomar/portfolio-mcp-server" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://pypi.org/project/portfolio-mcp-server/" target="_blank" rel="noopener">PyPI</a>
+    </p>
+  </footer>
+</main>
+<script src="matcher.js"></script>
+<script>
+(function () {
+  const DATA_URL = "https://raw.githubusercontent.com/ayush-s-tomar/portfolio-mcp-server/main/portfolio_mcp_server/data/projects.json";
+  let projects = [];
+  const $ = (id) => document.getElementById(id);
+
+  function el(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function chips(items) {
+    const box = el("div", undefined, "chips");
+    items.forEach((item) => box.appendChild(el("span", item)));
+    return box;
+  }
+
+  function link(url, label) {
+    if (typeof url !== "string" || !url.startsWith("https://")) return null;
+    const a = el("a", label);
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    return a;
+  }
+
+  function projectCard(project, subtitle, matched) {
+    const card = el("div", undefined, "card");
+    card.appendChild(el("h3", project.name));
+    if (subtitle) card.appendChild(el("p", subtitle, "muted"));
+    card.appendChild(el("p", project.description));
+    card.appendChild(chips(matched && matched.length ? matched : project.stack));
+    const links = el("p", undefined, "links");
+    [link(project.github, "GitHub"), link(project.demo, "Live demo")].forEach((a) => {
+      if (a) links.appendChild(a);
+    });
+    card.appendChild(links);
+    return card;
+  }
+
+  function clear(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function showMatches() {
+    const out = $("result");
+    clear(out);
+    if (!projects.length) {
+      out.appendChild(el("p", "The project data has not loaded yet. Try again in a moment."));
+      return;
+    }
+    const result = Matcher.matchJobDescription(projects, $("jd").value, 5);
+    if (result.error) {
+      out.appendChild(el("p", result.error));
+      return;
+    }
+    if (!result.requirements_detected.length) {
+      out.appendChild(el("p", "No technologies from the portfolio were found in that text."));
+      return;
+    }
+    out.appendChild(el("p", "Technologies found in the text:", "muted"));
+    out.appendChild(chips(result.requirements_detected));
+    const byName = new Map(projects.map((p) => [p.name, p]));
+    result.matches.forEach((match) => {
+      const project = byName.get(match.name);
+      if (project) {
+        out.appendChild(projectCard(project, "Score " + match.score + " - matched: " + match.matched.join(", "), match.matched));
+      }
+    });
+  }
+
+  function showSearch() {
+    const out = $("found");
+    clear(out);
+    const query = $("q").value.trim();
+    if (!query || !projects.length) return;
+    const found = Matcher.searchByStack(projects, query);
+    if (!found.length) {
+      out.appendChild(el("p", "No projects found for that."));
+      return;
+    }
+    found.forEach((project) => out.appendChild(projectCard(project)));
+  }
+
+  $("go").addEventListener("click", showMatches);
+  $("q").addEventListener("input", showSearch);
+
+  fetch(DATA_URL)
+    .then((response) => {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    })
+    .then((data) => {
+      if (!data || !Array.isArray(data.projects)) throw new Error("unexpected data");
+      projects = data.projects;
+      $("status").textContent = projects.length + " projects, data updated " + data.updated + ".";
+    })
+    .catch(() => {
+      $("status").textContent = "Could not load the project data. Try again later, or see the GitHub repository.";
+    });
+})();
+</script>
+</body>
+</html>
