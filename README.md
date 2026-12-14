@@ -16,6 +16,7 @@ Connect it to Claude, Cursor, or any MCP client and just ask.
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/ayush-s-tomar/portfolio-mcp-server/blob/main/LICENSE)
 [![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-261230.svg)](https://github.com/astral-sh/ruff)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/ayush-s-tomar/portfolio-mcp-server/blob/main/CONTRIBUTING.md)
+[![Try it](https://img.shields.io/badge/try_it-in_your_browser-2f5fd0)](https://ayush-s-tomar.github.io/portfolio-mcp-server/)
 
 **[Quickstart](#-quickstart)** ·
 **[Tools](#-tools)** ·
@@ -51,6 +52,8 @@ Then ask:
 > *"What has Ayush built with LangGraph?"*
 
 Prefer pip? `pip install portfolio-mcp-server`
+
+**No MCP client? Try it in your browser:** https://ayush-s-tomar.github.io/portfolio-mcp-server/ (paste a job description and see which projects match).
 
 ## 💡 Why this exists
 
@@ -278,6 +281,7 @@ portfolio-mcp-server/
 - [x] Multi-technology search, topic synonyms, and job-description matching
 - [x] Data freshness tool (get_data_info)
 - [x] MCP resources and prompts, read-only tool annotations
+- [x] Browser demo (GitHub Pages) with a parity test against the server matcher
 
 **Next**
 

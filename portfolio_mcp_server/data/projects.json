@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-11-16",
+  "updated": "2026-12-14",
   "profile": {
     "name": "Ayush Singh Tomar",
     "role_target": "AI Engineer / GenAI Developer (full-time and freelance)",
@@ -99,7 +99,7 @@
         "MCP"
       ],
       "github": "https://github.com/ayush-s-tomar/portfolio-mcp-server",
-      "demo": "https://pypi.org/project/portfolio-mcp-server/",
+      "demo": "https://ayush-s-tomar.github.io/portfolio-mcp-server/",
       "writeup": null,
       "flagship": false
     },
