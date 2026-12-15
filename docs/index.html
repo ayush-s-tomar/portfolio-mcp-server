@@ -28,8 +28,13 @@ p { margin:6px 0; }
 textarea, input[type=text] { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--fg); font:inherit; }
 textarea { min-height:130px; resize:vertical; }
 button { margin-top:8px; padding:9px 16px; border:0; border-radius:8px; background:var(--accent); color:var(--on-accent); font:inherit; font-weight:600; cursor:pointer; }
+button.ghost { margin:0; padding:6px 12px; background:transparent; color:var(--accent); border:1px solid var(--line); font-weight:500; font-size:.9rem; }
+.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; }
 .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin:10px 0; }
 .card h3 { margin:0 0 4px; font-size:1rem; }
+.badge { display:inline-block; margin-left:8px; padding:0 8px; border-radius:999px; font-size:.72rem; font-weight:600; background:var(--accent); color:var(--on-accent); vertical-align:middle; }
+.bar { height:6px; margin:8px 0 4px; background:var(--line); border-radius:999px; overflow:hidden; }
+.bar div { height:100%; background:var(--accent); }
 .chips span { display:inline-block; margin:4px 6px 0 0; padding:1px 8px; border:1px solid var(--line); border-radius:999px; font-size:.8rem; color:var(--muted); }
 .links a { margin-right:14px; }
 a { color:var(--accent); }
@@ -41,15 +46,17 @@ footer { margin-top:36px; }
 <main>
   <h1>Ask Ayush's portfolio</h1>
   <p>Paste a job description and see which of Ayush Singh Tomar's AI projects match it. This page runs the same matching as the <strong>Portfolio MCP Server</strong>, so you can try it without installing anything.</p>
-  <p class="muted">Want it inside Claude Code? <code>claude mcp add --scope user portfolio -- uvx --with "mcp&lt;2" portfolio-mcp-server</code></p>
+  <p class="muted">Want it inside Claude Code?</p>
+  <div class="row"><code id="cmd">claude mcp add --scope user portfolio -- uvx --with "mcp&lt;2" portfolio-mcp-server</code><button id="copy" class="ghost" type="button">Copy</button></div>
 
   <h2>Match a job description</h2>
-  <textarea id="jd" placeholder="Paste a job description here, for example: We need an engineer with LangGraph, FastAPI and RAG experience to build agents."></textarea>
+  <textarea id="jd" aria-label="Job description" placeholder="Paste a job description here, or pick an example below. Press Ctrl+Enter to match."></textarea>
+  <div class="row" id="examples"><span class="muted">Try an example:</span></div>
   <button id="go" type="button">Match projects</button>
   <div id="result" aria-live="polite"></div>
 
   <h2>Find projects by technology</h2>
-  <input id="q" type="text" placeholder="LangGraph and FastAPI, RAG, voice, Streamlit..." autocomplete="off">
+  <input id="q" type="text" aria-label="Technology" placeholder="LangGraph and FastAPI, RAG, voice, Streamlit..." autocomplete="off">
   <div id="found" aria-live="polite"></div>
 
   <footer class="muted">
@@ -65,6 +72,11 @@ footer { margin-top:36px; }
 <script>
 (function () {
   const DATA_URL = "https://raw.githubusercontent.com/ayush-s-tomar/portfolio-mcp-server/main/portfolio_mcp_server/data/projects.json";
+  const EXAMPLES = [
+    ["GenAI intern", "GenAI Developer Intern: build LLM applications with Python and FastAPI, RAG pipelines with vector databases, and agentic workflows using LangGraph."],
+    ["Voice AI engineer", "Voice AI engineer: speech-to-text with Whisper, text-to-speech, real-time WebSocket streaming, a FastAPI backend and Redis."],
+    ["Fine-tuning / ML", "ML engineer: fine-tuning LLMs with LoRA and Hugging Face Transformers, building evaluation harnesses, Python."]
+  ];
   let projects = [];
   const $ = (id) => document.getElementById(id);
 
@@ -90,9 +102,18 @@ footer { margin-top:36px; }
     return a;
   }
 
-  function projectCard(project, subtitle, matched) {
+  function projectCard(project, subtitle, matched, ratio) {
     const card = el("div", undefined, "card");
-    card.appendChild(el("h3", project.name));
+    const title = el("h3", project.name);
+    if (project.flagship) title.appendChild(el("span", "Flagship", "badge"));
+    card.appendChild(title);
+    if (ratio !== undefined) {
+      const bar = el("div", undefined, "bar");
+      const fill = el("div");
+      fill.style.width = Math.round(ratio * 100) + "%";
+      bar.appendChild(fill);
+      card.appendChild(bar);
+    }
     if (subtitle) card.appendChild(el("p", subtitle, "muted"));
     card.appendChild(el("p", project.description));
     card.appendChild(chips(matched && matched.length ? matched : project.stack));
@@ -127,10 +148,11 @@ footer { margin-top:36px; }
     out.appendChild(el("p", "Technologies found in the text:", "muted"));
     out.appendChild(chips(result.requirements_detected));
     const byName = new Map(projects.map((p) => [p.name, p]));
+    const top = Math.max.apply(null, result.matches.map((m) => m.score));
     result.matches.forEach((match) => {
       const project = byName.get(match.name);
       if (project) {
-        out.appendChild(projectCard(project, "Score " + match.score + " - matched: " + match.matched.join(", "), match.matched));
+        out.appendChild(projectCard(project, "Score " + match.score + " - matched: " + match.matched.join(", "), match.matched, match.score / top));
       }
     });
   }
@@ -148,8 +170,35 @@ footer { margin-top:36px; }
     found.forEach((project) => out.appendChild(projectCard(project)));
   }
 
+  EXAMPLES.forEach((example) => {
+    const button = el("button", example[0], "ghost");
+    button.type = "button";
+    button.addEventListener("click", () => {
+      $("jd").value = example[1];
+      showMatches();
+    });
+    $("examples").appendChild(button);
+  });
+
   $("go").addEventListener("click", showMatches);
   $("q").addEventListener("input", showSearch);
+  $("jd").addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") showMatches();
+  });
+  $("copy").addEventListener("click", () => {
+    const button = $("copy");
+    if (!navigator.clipboard) {
+      button.textContent = "Select and copy";
+      return;
+    }
+    navigator.clipboard.writeText($("cmd").textContent).then(
+      () => {
+        button.textContent = "Copied";
+        setTimeout(() => { button.textContent = "Copy"; }, 1500);
+      },
+      () => { button.textContent = "Select and copy"; }
+    );
+  });
 
   fetch(DATA_URL)
     .then((response) => {

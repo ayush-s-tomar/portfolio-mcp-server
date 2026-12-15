@@ -1,8 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 - 2026-12-15
 
 ### Added
+- Streamable-HTTP mode: `portfolio-mcp-server --http [--host H] [--port P]` serves MCP at `/mcp` and a `/health` route (the health check never touches the network)
+- Browser demo: example job descriptions, Ctrl+Enter to match, score bars, flagship badge, and a copy button for the install command
+- Architecture diagram in the README
 - `nlp` topic synonym (thanks @saryeljaramany, #12)
 - Browser demo on GitHub Pages: paste a job description and see which projects match. A parity test keeps it identical to the server matcher
 - Social preview image and Open Graph tags

@@ -83,6 +83,9 @@ Besides tools, the server exposes MCP **resources** (`portfolio://projects`, `po
 
 ## 🧠 How it works
 
+<p align="center"><img src="https://raw.githubusercontent.com/ayush-s-tomar/portfolio-mcp-server/main/assets/architecture.svg" alt="Architecture: an MCP client talks to the server over stdio or streamable HTTP; the server reads one JSON data file, live from GitHub with a bundled fallback; the browser demo uses the same matcher" width="860"></p>
+
+
 ```text
 MCP client (Claude, Cursor, agents)  <--stdio-->  portfolio-mcp-server (FastMCP)  -->  bundled project data
 ```
@@ -167,6 +170,17 @@ Any MCP client that can launch a stdio server works. Use `portfolio-mcp-server` 
 
 </details>
 
+<details>
+<summary><b>Run as a remote server (streamable HTTP)</b></summary>
+
+```bash
+portfolio-mcp-server --http --port 8000
+```
+
+The MCP endpoint is `http://127.0.0.1:8000/mcp`, and `GET /health` returns the data date, source, and project count. It binds to `127.0.0.1` by default; use `--host 0.0.0.0` only behind your own HTTPS reverse proxy. There is no public hosted instance.
+
+</details>
+
 ## 🛠️ Development
 
 <details>
@@ -239,9 +253,10 @@ portfolio-mcp-server/
 |   |-- test_data.py       # data integrity checks
 |   |-- test_v110.py       # live refresh, validation, search, matching
 |   |-- test_v120.py       # annotations, resources, prompts
+|   |-- test_http.py       # HTTP mode: real server process, /health, remote client
 |   |-- test_web_parity.py # browser demo gives the same answers as the server
 |   `-- check_links.py     # checks every URL in the data (weekly in CI)
-|-- assets/                # demo GIF and screenshots
+|-- assets/                # demo GIF, screenshots, architecture diagram
 |-- .github/               # CI and weekly link check, Dependabot, templates
 |-- pyproject.toml         # PyPI packaging config
 |-- server.json            # MCP registry manifest
@@ -256,7 +271,7 @@ portfolio-mcp-server/
 
 </details>
 
-**Built with:** Python 3.10+ · [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk) (`FastMCP`) · stdio transport · registered on the [MCP registry](https://modelcontextprotocol.io) as `io.github.ayush-s-tomar/portfolio-mcp-server`
+**Built with:** Python 3.10+ · [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk) (`FastMCP`) · stdio and streamable-HTTP transports · registered on the [MCP registry](https://modelcontextprotocol.io) as `io.github.ayush-s-tomar/portfolio-mcp-server`
 
 <a id="known-limitations"></a>
 
@@ -265,7 +280,7 @@ portfolio-mcp-server/
 > **Note:** The server refreshes its data from this repository (one JSON file) the first time a tool is used, and falls back to the copy bundled with your installed version when offline. This makes one small request to raw.githubusercontent.com; set `PORTFOLIO_MCP_OFFLINE=1` to disable it. Call `get_data_info` to see which data you got and its date.
 
 - **Keyword matching only.** `match_job_description` and the stack search rank by keyword overlap and a hand-written synonym map. They are a quick filter, not an assessment of fit.
-- **stdio only.** It works for local clients that can spawn the process, such as Claude Desktop, but there is no HTTP/SSE option yet for remote clients.
+- **No public hosted instance.** The default transport is stdio, for local clients that can spawn the process. `--http` serves streamable HTTP for self-hosting, but nothing is hosted for you.
 
 <a id="roadmap"></a>
 
@@ -282,10 +297,11 @@ portfolio-mcp-server/
 - [x] Data freshness tool (get_data_info)
 - [x] MCP resources and prompts, read-only tool annotations
 - [x] Browser demo (GitHub Pages) with a parity test against the server matcher
+- [x] Streamable-HTTP mode (`--http`) with a `/health` route for self-hosting
 
 **Next**
 
-- [ ] Hosted streamable-HTTP endpoint for remote clients
+- [ ] A public hosted instance (self-hosting works today with `--http`)
 - [ ] Optional semantic matching alongside the keyword matcher
 
 ## 🌐 Also listed on

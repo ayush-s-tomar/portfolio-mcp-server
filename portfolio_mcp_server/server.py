@@ -19,6 +19,7 @@ Run standalone (stdio transport, used by MCP clients):
     portfolio-mcp-server
 """
 
+import argparse
 import http.client
 import json
 import os
@@ -32,6 +33,8 @@ from typing import Any, NamedTuple
 
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 
 mcp = FastMCP("portfolio-server")
 
@@ -513,9 +516,46 @@ def portfolio_tour() -> str:
     return "\n".join(lines)
 
 
-def main() -> None:
+@mcp.custom_route("/health", methods=["GET"])
+async def health(request: Request) -> JSONResponse:
+    """Liveness check for HTTP mode. Never touches the network."""
+    live = _state["live"]
+    data = live if live is not None else BUNDLED
+    return JSONResponse(
+        {
+            "status": "ok",
+            "data_updated": data.updated,
+            "data_source": data.source,
+            "project_count": len(data.projects),
+        }
+    )
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="portfolio-mcp-server",
+        description="Portfolio MCP server. Serves over stdio by default.",
+    )
+    parser.add_argument(
+        "--http",
+        action="store_true",
+        help="serve streamable HTTP (MCP at /mcp, health check at /health) instead of stdio",
+    )
+    parser.add_argument("--host", default="127.0.0.1", help="HTTP bind address (default 127.0.0.1)")
+    parser.add_argument("--port", type=int, default=8000, help="HTTP port (default 8000)")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> None:
     """Entry point used by the `portfolio-mcp-server` console script."""
-    mcp.run(transport="stdio")
+    args = _build_parser().parse_args(argv)
+    if args.http:
+        mcp.settings.host = args.host
+        mcp.settings.port = args.port
+        mcp.settings.stateless_http = True
+        mcp.run(transport="streamable-http")
+    else:
+        mcp.run(transport="stdio")
 
 
 if __name__ == "__main__":

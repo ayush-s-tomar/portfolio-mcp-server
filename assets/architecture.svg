@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" width="900" height="330" role="img" aria-labelledby="t d">
+  <title id="t">Portfolio MCP Server architecture</title>
+  <desc id="d">An MCP client talks to the server over stdio or streamable HTTP. The server reads one JSON data file, refreshed from GitHub with a bundled fallback. The browser demo uses the same matcher.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7aa2ff"/></marker>
+  </defs>
+  <rect width="900" height="330" rx="16" fill="#0f1115"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" fill="#e8ebf2" text-anchor="middle">
+    <rect x="30" y="70" width="230" height="110" rx="12" fill="#171a21" stroke="#2c3240" stroke-width="2"/>
+    <text x="145" y="108" font-size="19" font-weight="700">MCP client</text>
+    <text x="145" y="134" font-size="14" fill="#98a1b3">Claude, Cursor, agents</text>
+    <text x="145" y="156" font-size="14" fill="#98a1b3">or any MCP client</text>
+
+    <rect x="340" y="50" width="250" height="150" rx="12" fill="#171a21" stroke="#7aa2ff" stroke-width="2"/>
+    <text x="465" y="88" font-size="19" font-weight="700">portfolio-mcp-server</text>
+    <text x="465" y="112" font-size="14" fill="#98a1b3">FastMCP, Python 3.10+</text>
+    <text x="465" y="140" font-size="14">7 tools (all read-only)</text>
+    <text x="465" y="160" font-size="14">3 resources  2 prompts</text>
+    <text x="465" y="180" font-size="14">/health in HTTP mode</text>
+
+    <rect x="670" y="70" width="200" height="110" rx="12" fill="#171a21" stroke="#2c3240" stroke-width="2"/>
+    <text x="770" y="108" font-size="19" font-weight="700">projects.json</text>
+    <text x="770" y="134" font-size="14" fill="#98a1b3">live from GitHub (3 s timeout)</text>
+    <text x="770" y="156" font-size="14" fill="#98a1b3">bundled copy as fallback</text>
+
+    <line x1="262" y1="125" x2="336" y2="125" stroke="#7aa2ff" stroke-width="2.5" marker-end="url(#a)" marker-start="url(#a)"/>
+    <text x="299" y="112" font-size="12" fill="#7aa2ff">stdio or</text>
+    <text x="299" y="147" font-size="12" fill="#7aa2ff">HTTP</text>
+    <line x1="592" y1="125" x2="666" y2="125" stroke="#7aa2ff" stroke-width="2.5" marker-end="url(#a)"/>
+
+    <rect x="340" y="240" width="530" height="56" rx="12" fill="#171a21" stroke="#2c3240" stroke-width="2" stroke-dasharray="6 5"/>
+    <text x="605" y="264" font-size="16" font-weight="700">Browser demo (GitHub Pages)</text>
+    <text x="605" y="284" font-size="13" fill="#98a1b3">same matcher in JavaScript, parity-tested against the server</text>
+    <line x1="770" y1="238" x2="770" y2="184" stroke="#7aa2ff" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#a)"/>
+  </g>
+</svg>
