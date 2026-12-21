@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.2.1] - 2026-12-21
+
+- Refreshed project data: AskMyDocs, AgentLoop and LoRA Resume Screener descriptions.
+
 ## 1.2.0 - 2026-12-15
 
 ### Added
