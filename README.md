@@ -217,7 +217,7 @@ Every push and pull request runs through GitHub Actions:
 |---|---|
 | Lint | `ruff check .` |
 | Type check | `mypy server.py` |
-| Smoke test | Starts the server and calls all 5 tools over stdio, confirming each returns valid, schema-matching JSON |
+| Smoke test | Starts the server and calls all 7 tools over stdio, confirming each returns valid, schema-matching JSON |
 
 Run the same checks locally before opening a PR:
 
